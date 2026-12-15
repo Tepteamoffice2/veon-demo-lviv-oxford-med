@@ -1,0 +1,324 @@
+---
+import { Picture } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import FutureLink from "../components/FutureLink.astro";
+import Icon from "../components/Icon.astro";
+import Status from "../components/Status.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Footer from "../components/Footer.astro";
+import BottomBar from "../components/BottomBar.astro";
+import CallCta from "../components/CallCta.astro";
+import xray from "../assets/xray-room.png";
+import {
+  CENTERS, DIRECTIONS, DOCTORS, REVIEWS, PHONE_MAIN, PHONE_EMERGENCY, FUTURE,
+  scheduleRows, SOCIALS, VIBER,
+} from "../data/clinic";
+
+const title = "Оксфорд Медікал Львів — медичні центри, КТ, МРТ, педіатр";
+const description = "Три медичні центри Оксфорд Медікал у Львові: Чорновола 45А, Зубрівська 21, Раппапорта 6. Лікарі-спеціалісти, КТ, МРТ, рентген, педіатр. Запис: 032 245-00-00.";
+
+const dayMap = { 0: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], 1: ["Saturday"], 2: ["Sunday"] } as const;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "MedicalOrganization",
+  name: "Оксфорд Медікал Львів",
+  alternateName: "Oxford Medical Lviv",
+  telephone: "+380322450000",
+  sameAs: SOCIALS.map((s) => s.href),
+  department: CENTERS.map((c) => ({
+    "@type": "MedicalClinic",
+    name: `Оксфорд Медікал, ${c.street}`,
+    telephone: "+380322450000",
+    address: { "@type": "PostalAddress", streetAddress: c.street, addressLocality: "Львів", addressCountry: "UA" },
+    openingHoursSpecification: c.hours.map(([o, cl], i) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: dayMap[i as 0 | 1 | 2],
+      opens: `${String(o).padStart(2, "0")}:00`,
+      closes: `${String(cl).padStart(2, "0")}:00`,
+    })),
+  })),
+};
+
+const TASKS = [
+  { href: "#napriamy", title: "Консультація лікаря", text: "Гінеколог, уролог, кардіолог, невролог, ЛОР та інші спеціалісти", icon: "arrow-down" as const },
+  { href: "#diagnostyka", title: "Діагностика", text: "КТ, МРТ, цифровий рентген, мамографія, УЗД, ЕЕГ, лабораторія", icon: "arrow-down" as const },
+  { href: "#deklaratsiia", title: "Сімейний лікар і педіатр", text: "Декларація з НСЗУ для дорослих і дітей", icon: "arrow-down" as const },
+];
+const OTHER_DIAG = [
+  { name: "МРТ-діагностика" },
+  { name: "Мамографія" },
+  { name: "УЗД" },
+  { name: "ЕЕГ (електроенцефалографія)" },
+  { name: "Кардіологічна діагностика", note: "лише на Чорновола, 45А" },
+  { name: "Лабораторна діагностика" },
+];
+const votesWord = (n: number) => {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return "оцінка";
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "оцінки";
+  return "оцінок";
+};
+---
+<Base lang="uk" title={title} description={description}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+  <Header slot="header" />
+
+  <Hero />
+
+  <!-- 2. З чим звертаєтесь: one signboard, four sections -->
+  <Section id="zadachi" rec="R-003,S-GR005" class="block zadachi">
+    <div class="container">
+      <h2 class="zadachi__title">З чим звертаєтесь</h2>
+      <ul class="sign">
+        {TASKS.map((t, i) => (
+          <li class="sign__cell" data-reveal style={`--reveal-delay:${i * 60}ms`}>
+            <a class="sign__link" href={t.href}>
+              <span class="sign__head"><span class="sign__name">{t.title}</span><Icon name={t.icon} class="sign__arrow" /></span>
+              <span class="sign__text">{t.text}</span>
+            </a>
+          </li>
+        ))}
+        <li class="sign__cell sign__cell--sos" data-reveal style="--reveal-delay:180ms">
+          <a class="sign__link" href={PHONE_EMERGENCY.href}>
+            <span class="sign__head"><span class="sign__name">Невідкладна допомога</span><Icon name="arrow-out" class="sign__arrow sign__arrow--out" /></span>
+            <span class="sign__text">Виїзна допомога, окрема лінія <span class="tnum nowrap">{PHONE_EMERGENCY.label}</span></span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </Section>
+
+  <!-- 3. Напрями: directory board on ink -->
+  <Section id="napriamy" rec="R-003,R-007" class="block on-dark napriamy">
+    <div class="container">
+      <div class="split">
+        <h2>Напрями</h2>
+        <p class="split__aside">Консультації спеціалістів для дорослих і дітей. Запис до будь-якого лікаря — через реєстратуру <a class="on-dark__link tnum nowrap" href={PHONE_MAIN.href}>{PHONE_MAIN.label}</a>.</p>
+      </div>
+      <ul class="directory" id="directory-list" data-directory>
+        {DIRECTIONS.map((d) => (
+          <li class="directory__item">
+            <Icon name="diamond" class="directory__mark" />
+            <FutureLink note={FUTURE} class="directory__link">{d}</FutureLink>
+          </li>
+        ))}
+      </ul>
+      <button class="directory__more btn btn--on-dark" type="button" aria-controls="directory-list" aria-expanded="false" data-directory-toggle hidden>Показати всі напрями</button>
+    </div>
+  </Section>
+
+  <!-- 4. Діагностика й обладнання -->
+  <Section id="diagnostyka" rec="R-003,R-007" class="block diag">
+    <div class="container split split--wide">
+      <div class="split__head">
+        <h2>Діагностика й обладнання</h2>
+        <p class="lead-sm">Обстеження у власних кабінетах мережі. Центр, де проводять потрібне дослідження, підкажуть у реєстратурі.</p>
+        <CallCta />
+        <FutureLink note={FUTURE} class="text-future">Ціни на дослідження</FutureLink>
+      </div>
+      <div class="split__body">
+        <article class="passport">
+          <h3 class="passport__name">Комп'ютерна томографія <span class="passport__model">Siemens Somatom Go.UP</span></h3>
+          <dl class="passport__figures">
+            <div><dt>зрізів</dt><dd class="tnum">64</dd></div>
+            <div><dt>крок сканування</dt><dd class="tnum">0,7<span class="unit"> мм</span></dd></div>
+          </dl>
+        </article>
+        <article class="passport">
+          <h3 class="passport__name">Цифровий рентген <span class="passport__model">Siemens Multix Select</span></h3>
+          <dl class="passport__figures">
+            <div><dt>тривалість дослідження</dt><dd class="tnum">15<span class="unit"> хв</span></dd></div>
+            <div><dt>апарат схвалений</dt><dd>FDA</dd></div>
+          </dl>
+          <figure class="passport__photo">
+            <Picture src={xray} formats={["avif", "webp"]} fallbackFormat="jpg" quality={80} alt="Апарат цифрового рентгену в кабінеті Оксфорд Медікал" widths={[646]} sizes="(min-width: 1024px) 646px, 100vw" loading="lazy" decoding="async" />
+            <figcaption class="small muted">Рентген-кабінет, фото клініки</figcaption>
+          </figure>
+        </article>
+        <div class="diag-list">
+          <h3>Також</h3>
+          <ul>
+            {OTHER_DIAG.map((d) => (
+              <li><span class="diag-list__name">{d.name}</span>{d.note && <span class="diag-list__note">{d.note}</span>}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 5. Лікарі -->
+  <Section id="likari" rec="R-011" class="block likari">
+    <div class="container">
+      <div class="split">
+        <h2>Лікарі</h2>
+        <div class="split__aside">
+          <p>Рейтинг, кількість оцінок і стаж — як на сторінках лікарів на сайті клініки.</p>
+        </div>
+      </div>
+      <ul class="doctors">
+        {DOCTORS.map((d) => (
+          <li class="doctor">
+            <Picture src={d.photo} formats={["avif", "webp"]} fallbackFormat="jpg" quality={80} alt={`${d.name}, фото`} widths={[305]} sizes="(min-width: 1024px) 305px, (min-width: 600px) 45vw, 100vw" loading="lazy" decoding="async" class="doctor__photo" />
+            <div class="doctor__body">
+              <h3 class="doctor__name">{d.name}</h3>
+              <p class="doctor__role">{d.role}</p>
+              <dl class="doctor__facts">
+                <div class="doctor__fact">
+                  <dt>Рейтинг</dt>
+                  <dd><Icon name="star" class="doctor__star" /><span class="tnum doctor__num">{d.rating}</span> <span class="small">({d.votes} {votesWord(d.votes)})</span></dd>
+                </div>
+                <div class="doctor__fact">
+                  <dt>Досвід</dt>
+                  <dd><span class="tnum doctor__num">{d.years.split(" ")[0]}</span> <span class="small">{d.years.split(" ").slice(1).join(" ")}</span></dd>
+                </div>
+              </dl>
+              {d.online && <p class="doctor__tag small">Онлайн-консультація</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div class="row-actions">
+        <CallCta label="Записатися до лікаря" />
+        <FutureLink note={FUTURE} class="text-future">Усі лікарі</FutureLink>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 6. Медичні центри -->
+  <Section id="tsentry" rec="R-001,R-004" class="block tsentry">
+    <div class="container">
+      <div class="split">
+        <h2>Медичні центри у Львові</h2>
+        <p class="split__aside">Працюємо щодня. Запис до будь-якого центру — за одним номером <a class="text-link tnum" href={PHONE_MAIN.href}>{PHONE_MAIN.label}</a>.</p>
+      </div>
+      <ul class="centers">
+        {CENTERS.map((c, i) => (
+          <li class="center" data-reveal style={`--reveal-delay:${i * 60}ms`}>
+            <Picture src={c.photo} formats={["avif", "webp"]} fallbackFormat="jpg" quality={80} alt={c.photoAlt} widths={[410]} sizes="(min-width: 1024px) 410px, 100vw" loading="lazy" decoding="async" class="center__photo" />
+            <div class="center__id">
+              <h3 class="center__address">{c.street}</h3>
+              <p class="small muted">{c.district ? `${c.district}, Львів` : "Львів"}</p>
+              <Status hours={c.hours} />
+            </div>
+            <div class="center__info">
+              <table class="hours">
+                <caption class="visually-hidden">Графік роботи: {c.street}</caption>
+                <tbody>
+                  {scheduleRows(c.hours).map((r) => <tr><th scope="row">{r.day}</th><td class="tnum">{r.time}</td></tr>)}
+                </tbody>
+              </table>
+              <div class="center__actions">
+                <a class="btn btn--primary" href={PHONE_MAIN.href}><Icon name="phone" /><span>Подзвонити</span></a>
+                <a class="btn btn--secondary arrow-btn" href={c.mapHref} target="_blank" rel="noopener noreferrer">
+                  <span>Маршрут</span><Icon name="arrow-out" class="arrow" />
+                  <span class="visually-hidden">(Google Карти, відкриється в новій вкладці)</span>
+                </a>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Section>
+
+  <!-- 7. Сімейний лікар і педіатр -->
+  <Section id="deklaratsiia" class="block decl">
+    <div class="container split split--wide">
+      <h2>Сімейний лікар і педіатр</h2>
+      <div class="split__body">
+        <p class="decl__text">Потрібен надійний лікар для всієї родини? Обирайте педіатра чи сімейного лікаря в нашому центрі та підписуйте декларацію з НСЗУ. Якісна допомога поруч із вами!</p>
+        <div class="row-actions">
+          <a class="btn btn--ink btn--xl" href={PHONE_MAIN.href}><Icon name="phone" /><span class="btn__stack"><span>Обрати лікаря в реєстратурі</span><span class="tnum btn__num">{PHONE_MAIN.label}</span></span></a>
+          <FutureLink note={FUTURE} class="text-future">Як підписати декларацію</FutureLink>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 8. Акції -->
+  <Section id="aktsii" rec="R-005,S-MR008,SEO-R007" class="block aktsii">
+    <div class="container">
+      <div class="split">
+        <h2>Акції</h2>
+        <p class="split__aside">Строки й умови акцій уточнюйте в реєстратурі.</p>
+      </div>
+      <ul class="offers">
+        <li class="offer">
+          <p class="offer__big tnum">−20%</p>
+          <h3 class="offer__title">Знижка для військовослужбовців у відділеннях Оксфорд Медікал</h3>
+        </li>
+        <li class="offer">
+          <p class="offer__big">Безкоштовно</p>
+          <h3 class="offer__title">Консультація косметолога</h3>
+        </li>
+      </ul>
+      <div class="row-actions">
+        <CallCta label="Уточнити умови" />
+        <a class="btn btn--secondary" href={VIBER}><Icon name="viber" /><span>Написати у Viber</span></a>
+        <FutureLink note={FUTURE} class="text-future">Усі акції</FutureLink>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 9. Відгуки та оцінки -->
+  <Section id="vidhuky" rec="R-011" class="block vidhuky">
+    <div class="container split split--wide">
+      <div class="split__head">
+        <h2>Відгуки та оцінки</h2>
+        <div class="score">
+          <p class="score__num tnum">5.0</p>
+          <p class="score__src">doc.ua, 90 відгуків про Оксфорд Медікал Львів</p>
+        </div>
+        <dl class="site-scores">
+          {CENTERS.map((c) => (
+            <div><dt>{c.short}</dt><dd class="tnum">{c.siteRating} <span class="small muted">з 5</span></dd></div>
+          ))}
+        </dl>
+        <p class="small muted">Оцінки центрів — з блоку відгуків на сайті клініки.</p>
+      </div>
+      <div class="split__body">
+        <ul class="reviews">
+          {REVIEWS.map((r) => (
+            <li>
+              <figure class="review">
+                <p class="review__stars">
+                  <span class="review__icons">{[1, 2, 3, 4, 5].map((n) => <Icon name="star" class={n <= r.stars ? "star star--on" : "star"} />)}</span>
+                  <span class="small">Оцінка {r.stars} з 5</span>
+                </p>
+                <blockquote class="review__text"><p>{r.text}</p></blockquote>
+                <figcaption class="review__by"><span>{r.name}</span> <time datetime={r.iso} class="tnum muted">{r.date}</time></figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+        <p class="small muted">Відгуки з сайту клініки, текст без змін.</p>
+        <FutureLink note={FUTURE} class="text-future">Усі відгуки</FutureLink>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 10. Мережа -->
+  <Section id="merezha" rec="R-012,R-010" class="block merezha">
+    <div class="container split split--wide">
+      <h2>Мережа Oxford Medical</h2>
+      <div class="split__body">
+        <p class="merezha__lead">Оксфорд Медікал у Львові — частина національної мережі багатопрофільних медичних центрів Oxford Medical для дорослих і дітей.</p>
+        <ul class="net">
+          <li><h3>Єдина цифрова картка пацієнта</h3><p>Як підключитися — підкажуть у реєстратурі.</p></li>
+          <li><h3>Мобільний застосунок</h3><p>Застосунок мережі Oxford Medical. Деталі — в реєстратурі.</p></li>
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <Footer slot="footer" />
+  <BottomBar slot="footer" />
+</Base>
+
+<script src="../scripts/status.ts"></script>
+<script src="../scripts/ui.ts"></script>

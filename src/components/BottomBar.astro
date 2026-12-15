@@ -1,0 +1,19 @@
+---
+// Mobile action bar (< 1024 px, R-002): booking sheet with real channels + separate emergency line.
+import FutureLink from "./FutureLink.astro";
+import Icon from "./Icon.astro";
+import { PHONE_MAIN, PHONE_MOBILE, PHONE_EMERGENCY, VIBER, FUTURE_BOOKING } from "../data/clinic";
+---
+<div class="bottom-bar" data-rec="R-002,S-GR004,S-MR004" data-bottom-bar>
+  <details class="book" data-book>
+    <summary class="btn btn--primary book__toggle"><Icon name="phone" /><span>Записатися</span></summary>
+    <div class="book__sheet" role="group" aria-label="Як записатися">
+      <p class="book__title">Запис у реєстратурі</p>
+      <a class="book__opt" href={PHONE_MAIN.href}><Icon name="phone" /><span class="tnum">{PHONE_MAIN.label}</span></a>
+      <a class="book__opt" href={PHONE_MOBILE.href}><Icon name="phone" /><span class="tnum">{PHONE_MOBILE.label}</span></a>
+      <a class="book__opt" href={VIBER}><Icon name="viber" /><span>Написати у Viber</span></a>
+      <FutureLink note={FUTURE_BOOKING} class="book__opt book__opt--future">Записатися онлайн</FutureLink>
+    </div>
+  </details>
+  <a class="btn btn--emergency bottom-bar__sos" href={PHONE_EMERGENCY.href} aria-label={`Невідкладна допомога, подзвонити ${PHONE_EMERGENCY.label}`}><Icon name="siren" /><span>Невідкладна</span></a>
+</div>

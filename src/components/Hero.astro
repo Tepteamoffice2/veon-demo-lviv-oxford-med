@@ -1,0 +1,39 @@
+---
+import FutureLink from "./FutureLink.astro";
+import Icon from "./Icon.astro";
+import Status from "./Status.astro";
+import { CENTERS, PHONE_MAIN, VIBER, FUTURE_BOOKING } from "../data/clinic";
+---
+<section id="top" class="hero" data-rec="R-001,R-004,R-006,R-009" aria-labelledby="hero-title">
+  <div class="container hero__grid">
+    <h1 id="hero-title" class="hero__title" data-rec="R-016">Оксфорд Медікал у Львові: три медичні центри для дорослих і дітей</h1>
+    <p class="hero__lead">Лікарі-спеціалісти, КТ, МРТ і рентген, сімейний лікар і педіатр у трьох районах міста. Працюємо щодня.</p>
+    <div class="hero__actions">
+      <a class="btn btn--primary btn--xl" href={PHONE_MAIN.href} data-hero-cta data-rec="R-001">
+        <Icon name="phone" />
+        <span class="btn__stack"><span>Подзвонити в реєстратуру</span><span class="tnum btn__num">{PHONE_MAIN.label}</span></span>
+      </a>
+      <a class="btn btn--secondary" href={VIBER}>
+        <Icon name="viber" />
+        <span>Написати у Viber</span>
+      </a>
+      <FutureLink note={FUTURE_BOOKING} class="text-future">Записатися онлайн</FutureLink>
+    </div>
+  </div>
+
+  <div class="board">
+    <ul class="container board__list">
+      {CENTERS.map((c) => (
+        <li class="board__item">
+          <p class="board__address"><a class="board__jump" href="#tsentry">{c.short}</a></p>
+          <p class="board__district">{c.district ?? "Львів"}</p>
+          <Status hours={c.hours} compact />
+          <a class="board__route arrow-link" href={c.mapHref} target="_blank" rel="noopener noreferrer">
+            <span>Маршрут</span><Icon name="arrow-out" class="arrow" />
+            <span class="visually-hidden">(Google Карти, відкриється в новій вкладці)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

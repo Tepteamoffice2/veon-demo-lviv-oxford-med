@@ -1,0 +1,11 @@
+---
+// Call to the call-centre next to a content block (R-001): real number, no forms.
+import Icon from "./Icon.astro";
+import { PHONE_MAIN } from "../data/clinic";
+interface Props { label?: string; }
+const { label = "Подзвонити в реєстратуру" } = Astro.props;
+---
+<a class="btn btn--primary btn--xl" href={PHONE_MAIN.href} data-rec="R-001">
+  <Icon name="phone" />
+  <span class="btn__stack"><span>{label}</span><span class="tnum btn__num">{PHONE_MAIN.label}</span></span>
+</a>

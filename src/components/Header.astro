@@ -1,0 +1,64 @@
+---
+import { Image } from "astro:assets";
+import FutureLink from "./FutureLink.astro";
+import Icon from "./Icon.astro";
+import logo from "../assets/logo-crop.png";
+import { PHONE_MAIN, PHONE_MOBILE, PHONE_EMERGENCY, VIBER, FUTURE } from "../data/clinic";
+
+const NAV = [
+  { href: "#napriamy", label: "Напрями" },
+  { href: "#diagnostyka", label: "Діагностика" },
+  { href: "#likari", label: "Лікарі" },
+  { href: "#tsentry", label: "Центри" },
+  { href: "#aktsii", label: "Акції" },
+  { href: "#vidhuky", label: "Відгуки" },
+];
+---
+<header class="site-header" data-rec="R-001,R-019,S-GR003,S-MR003,SEO-R009">
+  <div class="container site-header__inner">
+    <a class="site-header__logo" href="#top" aria-label="Оксфорд Медікал Львів, на початок сторінки">
+      <Image src={logo} alt="" width={114} height={48} format="png" loading="eager" />
+    </a>
+
+    <nav class="main-nav" aria-label="Розділи сторінки">
+      <ul>
+        {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        <li><FutureLink note={FUTURE} class="main-nav__future">Ціни</FutureLink></li>
+      </ul>
+    </nav>
+
+    <a class="header-phone" href={PHONE_MAIN.href}>
+      <Icon name="phone" />
+      <span class="tnum">{PHONE_MAIN.label}</span>
+    </a>
+
+    <a class="btn btn--emergency site-header__sos" href={PHONE_EMERGENCY.href} aria-label={`Невідкладна допомога, подзвонити ${PHONE_EMERGENCY.label}`}>
+      <Icon name="siren" />
+      <span class="sos__text">
+        <span class="sos__title">Невідкладна<span class="sos__more"> допомога</span></span>
+        <span class="sos__num tnum">{PHONE_EMERGENCY.label}</span>
+      </span>
+    </a>
+
+    <details class="menu" data-menu>
+      <summary class="menu__toggle" aria-label="Меню">
+        <Icon name="menu" class="menu__open" />
+        <Icon name="close" class="menu__close" />
+      </summary>
+      <div class="menu__panel">
+        <nav aria-label="Розділи сторінки (мобільне меню)">
+          <ul class="menu__list">
+            {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+            <li><FutureLink note={FUTURE}>Ціни</FutureLink></li>
+          </ul>
+        </nav>
+        <div class="menu__contacts">
+          <p class="menu__caption">Запис у реєстратурі</p>
+          <a class="menu__phone tnum" href={PHONE_MAIN.href}>{PHONE_MAIN.label}</a>
+          <a class="menu__phone tnum" href={PHONE_MOBILE.href}>{PHONE_MOBILE.label}</a>
+          <a class="text-link" href={VIBER}><Icon name="viber" /><span>Написати у Viber</span></a>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>

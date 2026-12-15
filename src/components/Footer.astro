@@ -1,0 +1,52 @@
+---
+import FutureLink from "./FutureLink.astro";
+import Icon from "./Icon.astro";
+import { CENTERS, PHONE_MAIN, PHONE_MOBILE, PHONE_EMERGENCY, VIBER, SOCIALS, FUTURE, scheduleRows } from "../data/clinic";
+const SECTIONS = ["Про нас", "Ціни", "Блог", "Питання та відповіді", "Вакансії", "Партнерство", "Ліцензії", "Мапа сайту"];
+const LEGAL = ["Політика конфіденційності", "Угода користувача", "Публічний договір", "Умови онлайн-послуг"];
+---
+<footer id="kontakty" class="footer on-dark" data-rec="R-011,S-R008">
+  <div class="container">
+    <div class="footer__top">
+      <h2 class="footer__title">Контакти</h2>
+      <div class="footer__phones">
+        <p class="footer__label">Запис у реєстратурі</p>
+        <a class="footer__phone tnum" href={PHONE_MAIN.href}>{PHONE_MAIN.label}</a>
+        <a class="footer__phone tnum" href={PHONE_MOBILE.href}>{PHONE_MOBILE.label}</a>
+        <a class="on-dark__link footer__viber" href={VIBER}><Icon name="viber" /><span>Написати у Viber</span></a>
+      </div>
+      <div class="footer__sos">
+        <p class="footer__label">Невідкладна (виїзна) допомога</p>
+        <a class="btn btn--emergency" href={PHONE_EMERGENCY.href}><Icon name="siren" /><span class="tnum">{PHONE_EMERGENCY.label}</span></a>
+        <p class="small footer__note">Лише для екстрених випадків. Для запису дзвоніть у реєстратуру.</p>
+      </div>
+    </div>
+
+    <ul class="footer__centers">
+      {CENTERS.map((c) => (
+        <li>
+          <p class="footer__addr">{c.street}</p>
+          <ul class="footer__hours">
+            {scheduleRows(c.hours).map((r) => <li><span>{r.day}</span> <span class="tnum">{r.time}</span></li>)}
+          </ul>
+          <a class="on-dark__link" href={c.mapHref} target="_blank" rel="noopener noreferrer"><Icon name="pin" /><span>Маршрут</span><span class="visually-hidden">(Google Карти, відкриється в новій вкладці)</span></a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="footer__bottom">
+      <nav class="footer__nav" aria-label="Розділи сайту">
+        <ul>{SECTIONS.map((s) => <li><FutureLink note={FUTURE}>{s}</FutureLink></li>)}</ul>
+      </nav>
+      <ul class="footer__social" aria-label="Соцмережі">
+        {SOCIALS.map((s) => (
+          <li><a class="footer__social-link" href={s.href} target="_blank" rel="noopener noreferrer"><Icon name={s.icon} /><span>{s.name}</span></a></li>
+        ))}
+      </ul>
+    </div>
+    <div class="footer__legal">
+      <p class="small">© 2026 Оксфорд Медікал Львів</p>
+      <ul>{LEGAL.map((s) => <li><FutureLink note={FUTURE} class="small">{s}</FutureLink></li>)}</ul>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,14 @@
+---
+// Live status of a centre ("Відчинено до 20:00"), computed in the browser (src/scripts/status.ts, Europe/Kyiv).
+// Without JS the full schedule is shown instead (neutral state).
+import { hoursAttr, scheduleRows, type Hours } from "../data/clinic";
+interface Props { hours: Hours; compact?: boolean; }
+const { hours, compact = false } = Astro.props;
+const rows = scheduleRows(hours);
+---
+<p class:list={["status", { "status--compact": compact }]} data-status data-hours={hoursAttr(hours)}>
+  <span class="status__label" data-status-label>Графік роботи</span>
+  <span class="status__sched" data-status-sched>
+    {rows.map((r) => <span class="status__row"><span>{r.day}</span> <span class="tnum">{r.time}</span></span>)}
+  </span>
+</p>
